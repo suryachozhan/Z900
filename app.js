@@ -18,19 +18,30 @@ function render(){
  document.getElementById("targetInput").value=state.target;
  const dateInput=document.getElementById("targetDate");
  if(dateInput)dateInput.value=state.targetDate||"";
- const countdown=document.getElementById("countdown");
- if(countdown){
-  if(!state.targetDate){countdown.textContent="Set your target date to start the countdown."}
-  else{
-   const end=new Date(state.targetDate+"T00:00:00");
-   const now=new Date();now.setHours(0,0,0,0);
-   const days=Math.round((end-now)/86400000);
-   countdown.textContent=days>0?days+" days remaining":days===0?"Your target date is today!":"Target date passed by "+Math.abs(days)+" days.";
-  }
- }
+ renderCountdown();
  const hist=document.getElementById("history");
  if(!state.entries.length){hist.innerHTML='<div class="empty">Your first deposit starts the journey.</div>';return}
  hist.innerHTML=[...state.entries].reverse().map(e=>`<div class="entry"><div><b>${escapeHtml(e.method)}</b><small>${escapeHtml(e.date)}${e.note?" · "+escapeHtml(e.note):""}</small></div><strong>${rupees(e.amount)}</strong></div>`).join("");
+}
+function renderCountdown(){
+ const status=document.getElementById("countdownStatus");
+ if(!state.targetDate){
+  ["days","hours","minutes","seconds"].forEach(k=>document.getElementById(k).textContent="--");
+  status.textContent="Choose your Z900 purchase date to start the timer.";
+  return;
+ }
+ const [y,m,d]=state.targetDate.split("-").map(Number);
+ const target=new Date(y,m-1,d,0,0,0,0);
+ const diff=target.getTime()-Date.now();
+ if(diff<=0){
+  ["days","hours","minutes","seconds"].forEach(k=>document.getElementById(k).textContent="00");
+  status.textContent=diff>-86400000?"Your target date is today!":"Your target date has passed. Set a new date or reset.";
+  return;
+ }
+ const total=Math.floor(diff/1000);
+ const values={days:Math.floor(total/86400),hours:Math.floor(total%86400/3600),minutes:Math.floor(total%3600/60),seconds:total%60};
+ Object.entries(values).forEach(([k,v])=>document.getElementById(k).textContent=String(v).padStart(2,"0"));
+ status.textContent="Time remaining until your planned purchase";
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.getElementById("depositForm").addEventListener("submit",e=>{
@@ -54,3 +65,4 @@ document.getElementById("export").addEventListener("click",()=>{
 });
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
 render();
+setInterval(renderCountdown,1000);
