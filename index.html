@@ -24,10 +24,10 @@
     input,select,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:13px;background:#0f1511;color:#f4f7f1;width:100%;min-width:0}
     input:focus,select:focus{outline:2px solid var(--green);border-color:transparent}button{background:var(--green);color:#11170d;font-weight:800;border:0;cursor:pointer}
     .wide{grid-column:1/-1}.secondary{background:#202a22;color:#e8eee5;border:1px solid var(--line)}
-    .rowhead{display:flex;justify-content:space-between;align-items:center}.rowhead h2{margin-bottom:10px}
+    .rowhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.rowhead h2{margin-bottom:10px}
     .entry{display:flex;justify-content:space-between;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}.entry small{display:block;color:var(--muted);margin-top:4px}.entry strong{white-space:nowrap}
     .empty{color:var(--muted);font-size:13px;padding:16px 2px}.foot{font-size:11px;color:#778279;line-height:1.5;margin-top:25px}
-    .timer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 8px}.timer-unit{background:#0f1511;border:1px solid var(--line);border-radius:13px;padding:14px 4px;text-align:center}.timer-number{font-size:clamp(22px,6vw,34px);font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}.timer-label{font-size:9px;letter-spacing:1px;color:var(--muted);margin-top:3px}.timer-status{font-size:12px;color:var(--muted);margin:8px 0}.hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .timer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 8px}.timer-unit{background:#0f1511;border:1px solid var(--line);border-radius:13px;padding:14px 4px;text-align:center}.timer-number{font-size:clamp(22px,6vw,34px);font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}.timer-label{font-size:9px;letter-spacing:1px;color:var(--muted);margin-top:3px}.timer-status{font-size:12px;color:var(--muted);margin:8px 0}.hint{font-size:12px;color:var(--muted);margin-top:6px}.archived-tag{font-size:10px;color:#e6b86b;font-weight:600}
     @media(max-width:420px){.amount{font-size:32px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.timer-grid{gap:5px}.timer-unit{padding:12px 2px}.timer-number{font-size:23px}}
   </style>
 </head>
@@ -55,7 +55,7 @@
       <button class="wide" type="submit">＋ Add to my Z900 fund</button>
     </form>
   </section>
-  <div class="rowhead"><h2>Deposit history</h2><button class="secondary" id="export" style="width:auto;padding:9px 12px;font-size:12px">Export CSV</button></div>
+  <div class="rowhead"><h2>Deposit history</h2><div style="display:flex;gap:7px"><button class="secondary" id="export" style="width:auto;padding:9px 12px;font-size:12px">Export CSV</button><button class="secondary" id="resetDeposits" style="width:auto;padding:9px 12px;font-size:12px">Reset deposits</button></div></div>
   <section class="card" id="history"><div class="empty">Your first deposit starts the journey.</div></section>
   <h2>Purchase countdown</h2>
   <section class="card">

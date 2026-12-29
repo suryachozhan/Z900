@@ -1,5 +1,5 @@
 const KEY="z900-dream-garage-v1";
-const DEFAULT={target:1200000,entries:[],targetDate:""};
+const DEFAULT={target:1200000,entries:[],archivedEntries:[],targetDate:""};
 let state=load();
 function load(){try{return {...DEFAULT,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return {...DEFAULT}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
@@ -20,8 +20,11 @@ function render(){
  if(dateInput)dateInput.value=state.targetDate||"";
  renderCountdown();
  const hist=document.getElementById("history");
- if(!state.entries.length){hist.innerHTML='<div class="empty">Your first deposit starts the journey.</div>';return}
- hist.innerHTML=[...state.entries].reverse().map(e=>`<div class="entry"><div><b>${escapeHtml(e.method)}</b><small>${escapeHtml(e.date)}${e.note?" · "+escapeHtml(e.note):""}</small></div><strong>${rupees(e.amount)}</strong></div>`).join("");
+ const active=[...state.entries].reverse().map(e=>({...e,archived:false}));
+ const archived=[...(state.archivedEntries||[])].reverse().map(e=>({...e,archived:true}));
+ const all=[...active,...archived];
+ if(!all.length){hist.innerHTML='<div class="empty">Your first deposit starts the journey.</div>';return}
+ hist.innerHTML=all.map(e=>`<div class="entry"><div><b>${escapeHtml(e.method)}</b>${e.archived?' <span class="archived-tag">(Archived · excluded from total)</span>':''}<small>${escapeHtml(e.date)}${e.note?" · "+escapeHtml(e.note):""}</small></div><strong>${rupees(e.amount)}</strong></div>`).join("");
 }
 function renderCountdown(){
  const status=document.getElementById("countdownStatus");
@@ -58,8 +61,17 @@ document.getElementById("countdownForm").addEventListener("submit",e=>{
 document.getElementById("resetCountdown").addEventListener("click",()=>{
  if(confirm("Reset the countdown date? Your savings and deposit history will be kept.")){state.targetDate="";save()}
 });
+document.getElementById("resetDeposits").addEventListener("click",()=>{
+ if(!state.entries.length){alert("There are no current deposits to reset.");return}
+ if(confirm("Reset all current deposits to ₹0? Your deposit history will be retained as archived. Your target date and payment methods will remain unchanged.")){
+  state.archivedEntries=[...(state.archivedEntries||[]),...state.entries.map(e=>({...e}))];
+  state.entries=[];
+  document.getElementById("amount").value="";
+  save();
+ }
+});
 document.getElementById("export").addEventListener("click",()=>{
- const rows=[["Date","Amount INR","Payment method","Note"],...state.entries.map(e=>[e.date,e.amount,e.method,e.note])];
+ const rows=[["Date","Amount INR","Payment method","Note","Status"],...state.entries.map(e=>[e.date,e.amount,e.method,e.note,"Active"]),...(state.archivedEntries||[]).map(e=>[e.date,e.amount,e.method,e.note,"Archived"] )];
  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="z900-savings.csv";a.click();URL.revokeObjectURL(a.href);
 });
